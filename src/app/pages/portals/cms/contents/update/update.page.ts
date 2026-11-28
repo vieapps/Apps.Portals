@@ -612,7 +612,7 @@ export class CmsContentsUpdatePage implements OnInit, OnDestroy {
 	}
 
 	private patchValues(doUpdateTextEditors: boolean = false) {
-		this.form.patchValue(AppUtility.clone(this.content, false, ["StartDate", "EndDate", "PublishedTime"], content => Content.normalizeClonedProperties(this.content, content, () => {
+		this.form.patchValue(AppUtility.clone(this.content, ["Privileges", "TotalVersions", "Versions", "ansiTitle", "_routerParams", "_attachments", "_thumbnails", "_thumbnailURI"], ["StartDate", "EndDate", "PublishedTime"], content => Content.normalizeClonedProperties(this.content, content, () => {
 			content.StartDate = AppUtility.toIsoDate(this.content.StartDate);
 			content.EndDate = AppUtility.toIsoDate(this.content.EndDate);
 			content.PublishedTime = AppUtility.toIsoDateTime(this.content.PublishedTime, true);

@@ -363,18 +363,18 @@ export class PortalsSitesUpdatePage implements OnInit, OnDestroy {
 				control.Options.Disabled = true;
 			}
 		}
-		const site = AppUtility.clone(this.site, false);
-		if (sites.length < 2) {
-			site.IsDefault = true;
-			const control = this.formControls.find(ctrl => AppUtility.isEquals(ctrl.Name, "IsDefault"));
-			if (control !== undefined) {
-				control.Options.Disabled = true;
+		this.form.patchValue(AppUtility.clone(this.site, ["TotalVersions", "Versions", "ansiTitle", "_routerParams", "_attachments", "_thumbnails", "_thumbnailURI"], undefined, site => {
+			if (sites.length < 2) {
+				site.IsDefault = true;
+				const control = this.formControls.find(ctrl => AppUtility.isEquals(ctrl.Name, "IsDefault"));
+				if (control !== undefined) {
+					control.Options.Disabled = true;
+				}
 			}
-		}
-		this.form.patchValue(site);
-		site.Title = AppUtility.isNotEmpty(site.ID) ? site.Title : this.organization.Title;
-		site.Theme = AppUtility.isNotEmpty(site.Theme) ? site.Theme : "-";
-		site.UISettings = site.UISettings || {};
+			site.Title = AppUtility.isNotEmpty(site.ID) ? site.Title : this.organization.Title;
+			site.Theme = AppUtility.isNotEmpty(site.Theme) ? site.Theme : "-";
+			site.UISettings = site.UISettings || {};
+		}));
 		this.hash = AppCrypto.hash(this.form.value);
 		this.appFormsSvc.hideLoadingAsync(() => {
 			if (AppUtility.isNotEmpty(this.site.ID)) {
@@ -391,7 +391,7 @@ export class PortalsSitesUpdatePage implements OnInit, OnDestroy {
 				}
 			}
 			if (this.configSvc.isDebug) {
-				console.log("<Site/Edit>: Edit a site\n", this.site.Title, this.site, this.configSvc.requestParams, this.hash);
+				console.log(`<Site/Edit>: Edit a site\n${this.site.Title} (Hash: ${this.hash})\n`, this.site, this.configSvc.requestParams);
 			}
 		});
 	}

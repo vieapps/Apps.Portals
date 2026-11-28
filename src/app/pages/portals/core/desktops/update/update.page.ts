@@ -337,7 +337,7 @@ export class PortalsDesktopsUpdatePage implements OnInit, OnDestroy {
 	}
 
 	onFormInitialized() {
-		this.form.patchValue(AppUtility.clone(this.desktop, false, undefined, desktop => {
+		this.form.patchValue(AppUtility.clone(this.desktop, ["TotalVersions", "Versions", "childrenIDs", "portlets", "ansiTitle", "_routerParams", "_attachments", "_thumbnails", "_thumbnailURI"], undefined, desktop => {
 			desktop.Language = AppUtility.isNotEmpty(desktop.Language) ? desktop.Language : "-";
 			desktop.Theme = AppUtility.isNotEmpty(desktop.Theme) ? desktop.Theme : "-";
 			desktop.MainPortletID = AppUtility.isNotEmpty(desktop.MainPortletID) ? desktop.MainPortletID : "-";
@@ -365,7 +365,7 @@ export class PortalsDesktopsUpdatePage implements OnInit, OnDestroy {
 				}
 			}
 			if (this.configSvc.isDebug) {
-				console.log("<Desktop/Edit>: Edit a desktop\n", this.desktop.Title, this.desktop, this.configSvc.requestParams, this.hash);
+				console.log(`<Desktop/Edit>: Edit a desktop\n${this.desktop.Title} (Hash: ${this.hash})\n`, this.desktop, this.configSvc.requestParams);
 			}
 		});
 	}
