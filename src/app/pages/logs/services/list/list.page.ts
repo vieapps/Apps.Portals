@@ -99,25 +99,6 @@ export class LogsListPage implements OnInit, OnDestroy {
 		this.configSvc.serviceLogs = [];
 	}
 
-	private async initializeAsync(doSearch: boolean = false) {
-		this.pagination.PageNumber = this.pageNumber = 0;
-		if (doSearch) {
-			await this.appFormsSvc.showLoadingAsync();
-			await this.searchAsync();
-		}
-	}
-
-	async refreshAsync() {
-		this.configSvc.serviceLogs = [];
-		this.selected.clear();
-		this.selectAllCtrl.checked = false;
-		await this.initializeAsync(true);
-	}
-	
-	info(log: ServiceLog) {
-		return log !== undefined ? log.Logs.substring(0, 100) + (log.Logs.length > 100 ? "..." : "") : "";
-	}
-
 	onInfiniteScroll() {
 		if (this.pagination.PageNumber < this.pagination.TotalPages) {
 			this.searchAsync(async () => await (this.infiniteScrollCtrl !== undefined ? this.infiniteScrollCtrl.complete() : AppUtility.promise));
@@ -147,8 +128,27 @@ export class LogsListPage implements OnInit, OnDestroy {
 		}
 	}
 
+	private async initializeAsync(doSearch: boolean = false) {
+		this.pagination.PageNumber = this.pageNumber = 0;
+		if (doSearch) {
+			await this.appFormsSvc.showLoadingAsync();
+			await this.searchAsync();
+		}
+	}
+
+	async refreshAsync() {
+		this.configSvc.serviceLogs = [];
+		this.selected.clear();
+		this.selectAllCtrl.checked = false;
+		await this.initializeAsync(true);
+	}
+	
+	info(log: ServiceLog) {
+		return log !== undefined ? log.Logs.substring(0, 100) + (log.Logs.length > 100 ? "..." : "") : "";
+	}
+
 	private async searchAsync(onNext?: (data: any) => void) {
-		await TrackingUtility.trackAsync({ title: "Browse Logs", category: "ServiceLog", action: "Browse" });
+		await TrackingUtility.trackAsync({ title: "Service Logs", category: "ServiceLog", action: "Browse" });
 		await this.configSvc.getServiceLogsAsync(
 			{
 				FilterBy: {

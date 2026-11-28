@@ -59,12 +59,21 @@ export abstract class Base {
 		return this.getPath(objectName, "search", "x-request={{request}}" + (AppUtility.isNotEmpty(query) ? `&${query}` : ""), serviceName);
 	}
 
-	/** Gets the message for working with console/log file */
+	/**
+		* Gets the message for working with console/log file
+		* @param message The message to get
+		* @returns The formatted message
+	*/
 	protected getMessage(message: string) {
 		return `[${this.name}]: ${message}`;
 	}
 
-	/** Prints the error message to console/log file and run the next action */
+	/** 
+		* Prints the error message to console/log file and run the next action
+		* @param message The message to print
+		* @param error The error to display
+		* @param onNext The callback function to run after displaying the error
+	*/
 	protected showError(message: string, error?: any, onNext?: (error?: any) => void) {
 		console.error(this.getMessage(`${message}\n${AppUtility.getErrorMessage(error)}`), error);
 		if (onNext !== undefined) {
@@ -72,7 +81,12 @@ export abstract class Base {
 		}
 	}
 
-	/** Process the error */
+	/** 
+		* Process the error
+		* @param message The message to display
+		* @param error The error to process
+		* @param onNext The callback function to run after processing the error
+	*/
 	protected processError(message: string, error?: any, onNext?: (error?: any) => void) {
 		if (onNext !== undefined) {
 			onNext(AppUtility.parseError(error));
@@ -105,6 +119,7 @@ export abstract class Base {
 		* @param onSuccess The callback function to handle the returning data
 		* @param onError The callback function to handle the returning error
 		* @param useXHR Set to true to always use XHR
+		* @param preferWebSocket Set to true to prefer WebSocket, false to let system decides
 	*/
 	protected sendRequestAsync(requestInfo: AppRequestInfo, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, useXHR: boolean = false, preferWebSocket: boolean = false) {
 		return AppAPIs.sendRequestAsync(requestInfo, onSuccess, onError, useXHR, preferWebSocket);
@@ -149,6 +164,9 @@ export abstract class Base {
 		* @param dontProcessPagination Set to true to by-pass process pagination
 		* @param headers The additional header
 		* @param useXHR Set to true to always use XHR, false to let system decides
+		* @param preferWebSocket Set to true to prefer WebSocket, false to let system decides
+		* @param onPreflight Callback function to handle the returning data of preflight request
+		* @param paginationPrefix Prefix of the pagination (if not provided, it will be generated from the request info)
 	*/
 	protected async searchAsync(path: string, request: AppDataRequest, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, dontProcessPagination: boolean = false, headers?: { [header: string]: string }, useXHR: boolean = false, preferWebSocket: boolean = false, onPreflight?: (data: any) => void, paginationPrefix?: string) {
 		request = request || {};
@@ -246,6 +264,7 @@ export abstract class Base {
 		* @param onError The callback function to handle the returning error
 		* @param headers The additional headers to send the request
 		* @param useXHR Set to true to always use XHR, false to let system decides
+		* @param preferWebSocket Set to true to prefer WebSocket, false to let system decides
 	*/
 	protected readAsync(path: string, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, headers?: { [header: string]: string }, useXHR: boolean = false, preferWebSocket: boolean = false) {
 		return this.sendRequestAsync(
@@ -269,6 +288,7 @@ export abstract class Base {
 		* @param onError The callback function to handle the returning error
 		* @param headers The additional headers to send the request
 		* @param useXHR Set to true to always use XHR, false to let system decides
+		* @param preferWebSocket Set to true to prefer WebSocket, false to let system decides
 	*/
 	protected updateAsync(path: string, body: any, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, headers?: { [header: string]: string }, useXHR: boolean = false, preferWebSocket: boolean = false) {
 		return this.sendRequestAsync(
@@ -317,7 +337,10 @@ export abstract class Base {
 		return this.readAsync(path, onSuccess, onError, headers, true);
 	}
 
-	/** Broadcasts a message to all subscribers */
+	/** 
+		* Broadcasts a message to all subscribers
+		* @param message The message to broadcast
+	*/
 	protected broadcast(message: any) {
 		AppAPIs.broadcast({
 			Type: AppAPIs.parseMessageType((message || {}).Type || this.name),
@@ -325,7 +348,13 @@ export abstract class Base {
 		});
 	}
 
-	/** Forwards a message to all subscribers (means broadcast to all subscribers) */
+	/** 
+		* Forwards a message to all subscribers (means broadcast to all subscribers)
+		* @param message The message to forward
+		* @param serviceName The name of the service (if not provided, it will be the name of the current service)
+		* @param objectName The name of the object
+		* @param event The name of the event
+	*/
 	protected forward(message: any, serviceName?: string, objectName?: string, event?: string) {
 		AppAPIs.broadcast({
 			Type: {

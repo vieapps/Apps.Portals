@@ -19,7 +19,7 @@ export class AuthenticationService extends BaseService {
 	initialize() {}
 	deinitialize() {}
 	initializeAsync(onNext?: () => void) {
-		return AppUtility.promise;
+		return AppUtility.invoke(onNext);
 	}
 
 	/**

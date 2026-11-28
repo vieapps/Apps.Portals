@@ -2,7 +2,6 @@ import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule, Routes } from "@angular/router";
 
-
 export const routes: Routes = [
 	{
 		path: "categories",
@@ -23,10 +22,6 @@ export const routes: Routes = [
 	{
 		path: "forms",
 		loadChildren: () => import("@app/pages/portals/cms/forms/forms.module").then(module => module.CmsFormsModule)
-	},
-	{
-		path: "crawlers",
-		loadChildren: () => import("@app/pages/portals/cms/crawlers/crawlers.module").then(module => module.CmsCrawlersModule)
 	}
 ];
 
@@ -34,7 +29,6 @@ export const routes: Routes = [
 	providers: [],
 	imports: [
 		CommonModule,
-		
 		RouterModule.forChild(routes)
 	],
 	exports: [RouterModule],

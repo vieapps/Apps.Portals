@@ -30,7 +30,7 @@ export class FilesService extends BaseService {
 	initialize() {}
 	deinitialize() {}
 	initializeAsync(onNext?: () => void) {
-		return AppUtility.promise;
+		return AppUtility.invoke(onNext);
 	}
 
 	readAsDataURL(file: File, onRead: (data: string) => void, limitSize?: number, onLimitExceeded?: (fileSize?: number, limitSize?: number) => void) {

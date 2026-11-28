@@ -30,7 +30,7 @@ export class NotificationsService extends BaseService {
 
 	deinitialize() {}
 	initializeAsync(onNext?: () => void) {
-		return AppUtility.promise;
+		return AppUtility.invoke(onNext);
 	}
 
 	fetchNotificationsAsync() {

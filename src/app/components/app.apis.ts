@@ -34,22 +34,34 @@ export class AppAPIs {
 	private static _http: HttpClient;
 	private static _onTunnelOpened: () => void;
 
-	/** Sets the action to fire when the tunnel was opened */
+	/**
+		* Sets the action to fire when the tunnel was opened
+		* @param func The function to call when the tunnel was opened
+	*/
 	static set onOpened(func: (event: Event) => void) {
 		this._onOpened = func;
 	}
 
-	/** Sets the action to fire when the tunnel was closed */
+	/**
+		* Sets the action to fire when the tunnel was closed
+		* @param func The function to call when the tunnel was closed
+	*/
 	static set onClosed(func: (event: CloseEvent) => void) {
 		this._onClosed = func;
 	}
 
-	/** Sets the action to fire when the tunnel was got any error */
+	/**
+		* Sets the action to fire when the tunnel was got any error
+		* @param func The function to call when the tunnel was got any error
+	*/
 	static set onError(func: (event: Event) => void) {
 		this._onError = func;
 	}
 
-	/** Sets the action to fire when the tunnel was got any message */
+	/**
+		* Sets the action to fire when the tunnel was got any message
+		* @param func The function to call when the tunnel was got any message
+	*/
 	static set onMessage(func: (event: MessageEvent) => void) {
 		this._onMessage = func;
 	}
@@ -81,32 +93,31 @@ export class AppAPIs {
 	static initialize(http: HttpClient) {
 		if (this._http === undefined && AppUtility.isNotNull(http)) {
 			this._http = http;
-			this._serviceScopeSubject.subscribe(
-				({ service, message }) => this.getServiceHandlers(service).forEach(handler => {
-					try {
-						handler.func(message);
-					}
-					catch (error) {
-						console.error(`[AppAPIs]: Error occurred while running a handler (${handler.identity})`, error);
-					}
-				}),
-				error => console.error(`[AppAPIs]: Got an error while processing data with handlers => ${AppUtility.getErrorMessage(error)}`, error)
-			);
-			this._objectScopeSubject.subscribe(
-				({ service, object, message }) => this.getObjectHandlers(service, object).forEach(handler => {
-					try {
-						handler.func(message);
-					}
-					catch (error) {
-						console.error(`[AppAPIs]: Error occurred while running a handler (${handler.identity})`, error);
-					}
-				}),
-				error => console.error(`[AppAPIs]: Got an error while processing data with handlers => ${AppUtility.getErrorMessage(error)}`, error)
-			);
+			this._serviceScopeSubject.subscribe(({ service, message }) => this.getServiceHandlers(service).forEach(handler => {
+				try {
+					handler.func(message);
+				}
+				catch (error) {
+					console.error(`[AppAPIs]: Error occurred while running a handler (${handler.identity})`, error);
+				}
+			}));
+			this._objectScopeSubject.subscribe(({ service, object, message }) => this.getObjectHandlers(service, object).forEach(handler => {
+				try {
+					handler.func(message);
+				}
+				catch (error) {
+					console.error(`[AppAPIs]: Error occurred while running a handler (${handler.identity})`, error);
+				}
+			}));
 		}
 	}
 
-	/** Gets the headers that include the authenticated information */
+	/**
+		* Gets the headers that include the authenticated information
+		* @param additional The additional headers to include
+		* @param onCompleted The callback function to handle the returning headers
+		* @returns The headers that include the authenticated information
+	*/
 	static getHeaders(additional?: any, onCompleted?: (headers: { [key: string]: string }) => void) {
 		const headers: { [key: string]: string } = {};
 		AppUtility.toKeyValuePair(additional, kvp => AppUtility.isNotNull(kvp.value)).forEach(kvp => headers[kvp.key.toString()] = kvp.value.toString());
@@ -121,12 +132,21 @@ export class AppAPIs {
 		return headers;
 	}
 
-	/** Gets the absolute URL to send a request to APIs */
+	/**
+		* Gets the absolute URL to send a request to APIs
+		* @param url The relative URL to send a request to APIs
+		* @param endpoint The endpoint of the APIs
+		* @returns The absolute URL to send a request to APIs
+	*/
 	static getURL(url: string, endpoint?: string) {
 		return (url.startsWith("https://") || url.startsWith("http://") ? "" : endpoint || AppConfig.URIs.apis) + url;
 	}
 
-	/** Parses the requesting information */
+	/**
+		* Parses the requesting information
+		* @param path The path of the request
+		* @returns The parsed request information
+	*/
 	static parseRequestInfo(path: string) {
 		const uri = AppUtility.parseURI(path);
 		const requestInfo = {
@@ -141,6 +161,11 @@ export class AppAPIs {
 		return requestInfo;
 	}
 
+	/**
+		* Parses the message type
+		* @param messageType The message type to parse
+		* @returns The parsed message type
+	*/
 	static parseMessageType(messageType: string) {
 		let type = this._messageTypes[messageType];
 		if (type === undefined) {
@@ -176,10 +201,10 @@ export class AppAPIs {
 	}
 
 	/**
-	  * Registers a handler for processing updating messages at scope of a service
-	  * @param service The string that presents name of a service
-	  * @param handler The function for processing when got a message from APIs
-	  * @param identity The string that presents identity of the handler for unregistering later
+		* Registers a handler for processing updating messages at scope of a service
+		* @param service The string that presents name of a service
+		* @param handler The function for processing when got a message from APIs
+		* @param identity The string that presents identity of the handler for unregistering later
 	*/
 	static registerAsServiceScopeProcessor(service: string, handler: (message: AppMessage) => void, identity?: string) {
 		if (AppUtility.isNotEmpty(service) && handler !== undefined) {
@@ -191,11 +216,11 @@ export class AppAPIs {
 	}
 
 	/**
-	  * Registers a handler for processing updating messages at scope of an object
-	  * @param service The string that presents name of a service
-	  * @param object The string that presents name of an object in the service
-	  * @param handler The function for processing when got a message from APIs
-	  * @param identity The string that presents identity of the handler for unregistering later
+		* Registers a handler for processing updating messages at scope of an object
+		* @param service The string that presents name of a service
+		* @param object The string that presents name of an object in the service
+		* @param handler The function for processing when got a message from APIs
+		* @param identity The string that presents identity of the handler for unregistering later
 	*/
 	static registerAsObjectScopeProcessor(service: string, object: string, handler: (message: AppMessage) => void, identity?: string) {
 		if (AppUtility.isNotEmpty(service) && handler !== undefined) {
@@ -207,10 +232,10 @@ export class AppAPIs {
 	}
 
 	/**
-	  * Unregisters a handler that use to process the updating messages
-	  * @param identity The string that presents identity of the handler for unregistering
-	  * @param service The string that presents type of a message
-	  * @param object The string that presents name of an object in the service
+		* Unregisters a handler that use to process the updating messages
+		* @param identity The string that presents identity of the handler for unregistering
+		* @param service The string that presents type of a message
+		* @param object The string that presents name of an object in the service
 	*/
 	static unregisterProcessor(identity: string, service: string, object?: string) {
 		if (AppUtility.isNotEmpty(identity) && AppUtility.isNotEmpty(service)) {
@@ -311,7 +336,11 @@ export class AppAPIs {
 		return `${url}~tunnel?x-app-token=${AppConfig.jwt}&x-session-id=${AppCrypto.base64urlEncode(AppConfig.session.id)}&x-device-id=${AppCrypto.base64urlEncode(AppConfig.session.device)}&x-app-name=${AppCrypto.base64urlEncode(AppConfig.app.name)}&x-app-platform=${AppCrypto.base64urlEncode(AppConfig.app.platform)}` + (isReopenOrRestart ? "&x-restart" : "");
 	}
 
-	/** Opens the APIs tunnel */
+	/**
+		* Opens the APIs working tunnel (WebSocket or EventSource)
+		* @param onOpened The callback function to handle when the tunnel was opened
+		* @param isReopenOrRestart The flag that determines the tunnel is re-open or restart
+	*/
 	static open(onOpened?: () => void, isReopenOrRestart: boolean = false) {
 		// prepare
 		this._status = "initializing";
@@ -580,7 +609,10 @@ export class AppAPIs {
 		}
 	}
 
-	/** Sends a message to APIs to authenticate the tunnel */
+	/**
+		* Sends a message to APIs to authenticate the tunnel
+		* @param onAuthenticated The callback function to handle when the tunnel was authenticated
+	*/
 	static authenticate() {
 		if (this._webSocket !== undefined) {
 			this._nocallbackMessages["0"] = AppUtility.stringify({
@@ -668,8 +700,8 @@ export class AppAPIs {
 		* Sends a request to APIs using XMLHttpRequest
 		* @param verb The HTTP verb to perform the request
 		* @param url The absolute URL of APIs to perform the request
-		* @param body The JSON object that contains the body to perform the request
 		* @param options The options to perform the request
+		* @param body The JSON object that contains the body to perform the request
 	*/
 	static sendXMLHttpRequest(
 		verb: string,
@@ -763,7 +795,7 @@ export class AppAPIs {
 	}
 
 	/**
-	* Sends a request to APIs
+		* Sends a request to APIs
 		* @param requestInfo The requesting information
 		* @param onSuccess The callback function to handle the returning data
 		* @param onError The callback function to handle the returning error
@@ -789,7 +821,10 @@ export class AppAPIs {
 				});
 	}
 
-	/** Broadcasts a message to all subscribers */
+	/**
+		* Broadcasts a message to all subscribers
+		* @param message The message to broadcast
+	*/
 	static broadcast(message: AppMessage) {
 		this._serviceScopeSubject.next({ "service": message.Type.Service, "message": message });
 		if (AppUtility.isNotEmpty(message.Type.Object)) {

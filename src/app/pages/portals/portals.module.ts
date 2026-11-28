@@ -1,7 +1,6 @@
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule, Routes } from "@angular/router";
-
 import { AuthenticatedGuardService } from "@app/services/base.service";
 import { PortalsControlsModule } from "@app/controls/portals.controls.module";
 
@@ -27,7 +26,6 @@ export const routes: Routes = [
 	providers: [],
 	imports: [
 		CommonModule,
-		
 		PortalsControlsModule,
 		RouterModule.forChild(routes)
 	],

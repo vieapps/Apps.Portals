@@ -24,7 +24,7 @@ import { UserProfile, UserToken } from "@app/models/user";
 import { Notification } from "@app/models/notification";
 import { Book } from "@app/models/book";
 import { Organization, Role, Module, ContentType, Expression, Site, Desktop, Portlet, SchedulingTask } from "@app/models/portals.core.all";
-import { Category, Content, Item, Link, Form, Crawler } from "@app/models/portals.cms.all";
+import { Category, Content, Item, Link, Form } from "@app/models/portals.cms.all";
 
 @Component({
 	standalone: false,
@@ -198,9 +198,12 @@ export class AppComponent implements OnInit {
 			await this.updateSidebarAsync({}, true);
 
 			const isActivate = appConfig.isWebApp && AppUtility.isEquals("activate", uri.QueryParams["prego"]);
-			const message = await this.configSvc.getResourceAsync(`common.messages.${isActivate ? "activating" : "initializing"}`);
-			await this.appFormsSvc.showLoadingAsync(message);
-			isActivate ? this.activate() : this.initialize();
+			await this.appFormsSvc.showLoadingAsync(await this.configSvc.getResourceAsync(`common.messages.${isActivate ? "activating" : "initializing"}`));
+			if (isActivate) {
+				this.activate() }
+			else {
+				this.initialize();
+			}
 
 			if (!appConfig.isNativeApp) {
 				if (this.configSvc.isWebApp) {
@@ -278,8 +281,7 @@ export class AppComponent implements OnInit {
 								contents: Content.instances,
 								items: Item.instances,
 								links: Link.instances,
-								forms: Form.instances,
-								crawlers: Crawler.instances
+								forms: Form.instances
 							};
 							AppEvents.off("App", "AssignAppDebugInfo");
 							if (this.configSvc.isDebug) {

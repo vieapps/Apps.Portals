@@ -21,7 +21,7 @@ import { FilesProcessorModalPage } from "@app/controls/common/file.processor.mod
 import { Account } from "@app/models/account";
 import { Base, AttachmentInfo } from "@app/models/base";
 import { PortalBase as BaseModel, Organization, Role, Module, ContentType, Expression, Site, Desktop, Portlet, SchedulingTask } from "@app/models/portals.core.all";
-import { PortalCmsBase as CmsBaseModel, Category, Content, Item, Link, Form, Crawler } from "@app/models/portals.cms.all";
+import { PortalCmsBase as CmsBaseModel, Category, Content, Item, Link, Form } from "@app/models/portals.cms.all";
 
 @Injectable()
 export class PortalsCmsService extends BaseService {
@@ -77,11 +77,6 @@ export class PortalsCmsService extends BaseService {
 					case "CMS.Form":
 					case "Cms.Form":
 						this.processFormUpdateMessage(message);
-						break;
-					case "Crawler":
-					case "CMS.Crawler":
-					case "Cms.Crawler":
-						this.processCrawlerUpdateMessage(message);
 						break;
 					case "ContentType":
 					case "Content.Type":
@@ -1950,135 +1945,6 @@ export class PortalsCmsService extends BaseService {
 		}
 	}
 
-	searchCrawlers(request: AppDataRequest, onSuccess?: (data?: any) => void, onError?: (error?: any) => void) {
-		return this.search(
-			this.getSearchingPath("CMS.Crawler", this.configSvc.relatedQuery),
-			request,
-			data => {
-				if (data !== undefined && AppUtility.isArray(data.Objects, true)) {
-					(data.Objects as Array<any>).forEach(obj => Crawler.update(obj));
-				}
-				if (onSuccess !== undefined) {
-					onSuccess(data);
-				}
-			},
-			error => this.processError("Error occurred while searching crawlers", error, onError)
-		);
-	}
-
-	searchCrawlersAsync(request: AppDataRequest, onSuccess?: (data?: any) => void, onError?: (error?: any) => void) {
-		return this.searchAsync(
-			this.getSearchingPath("CMS.Crawler", this.configSvc.relatedQuery),
-			request,
-			data => {
-				if (data !== undefined && AppUtility.isArray(data.Objects, true) && AppUtility.isGotData(data.Objects)) {
-					(data.Objects as Array<any>).forEach(obj => Crawler.update(obj));
-					this._featuredContentNones.remove(data.Objects.first().SystemID);
-				}
-				if (onSuccess !== undefined) {
-					onSuccess(data);
-				}
-			},
-			error => this.processError("Error occurred while searching crawlers", error, onError)
-		);
-	}
-
-	createCrawlerAsync(body: any, onSuccess?: (data?: any) => void, onError?: (error?: any) => void) {
-		const id = body.ID;
-		return this.createAsync(
-			this.getPath("CMS.Crawler", id === "test" || id === "categories" ? id : undefined),
-			body,
-			data => {
-				if (data.ID !== "test" && data.ID !== "categories") {
-					Crawler.update(data);
-				}
-				if (onSuccess !== undefined) {
-					onSuccess(data);
-				}
-			},
-			error => this.processError("Error occurred while creating an crawler", error, onError)
-		);
-	}
-
-	getCrawlerAsync(id: string, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, useXHR: boolean = false) {
-		return Crawler.contains(id)
-			? AppUtility.invoke(onSuccess)
-			: this.readAsync(
-					this.getPath("CMS.Crawler", id),
-					data => {
-						Crawler.update(data);
-						if (onSuccess !== undefined) {
-							onSuccess(data);
-						}
-					},
-					error => this.processError("Error occurred while getting an crawler", error, onError),
-					undefined,
-					useXHR
-				);
-	}
-
-	updateCrawlerAsync(body: any, onSuccess?: (data?: any) => void, onError?: (error?: any) => void) {
-		return this.updateAsync(
-			this.getPath("CMS.Crawler", body.ID),
-			body,
-			data => {
-				Crawler.update(data);
-				if (onSuccess !== undefined) {
-					onSuccess(data);
-				}
-			},
-			error => this.processError("Error occurred while updating an crawler", error, onError)
-		);
-	}
-
-	deleteCrawlerAsync(id: string, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, headers?: { [header: string]: string }) {
-		return this.deleteAsync(
-			this.getPath("CMS.Crawler", id),
-			data => {
-				Crawler.instances.remove(data.ID);
-				if (onSuccess !== undefined) {
-					onSuccess(data);
-				}
-			},
-			error => this.processError("Error occurred while deleting an crawler", error, onError),
-			headers
-		);
-	}
-
-	refreshCrawlerAsync(id: string, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, headers?: { [header: string]: string }) {
-		return this.portalsCoreSvc.refreshAsync(
-			"CMS.Crawler",
-			id,
-			data => {
-				Crawler.update(data);
-				if (onSuccess !== undefined) {
-					onSuccess(data);
-				}
-			},
-			onError,
-			headers,
-			true
-		);
-	}
-
-	private processCrawlerUpdateMessage(message: AppMessage) {
-		switch (message.Type.Event) {
-			case "Create":
-			case "Update":
-				Crawler.update(message.Data);
-				break;
-			case "Delete":
-				Crawler.instances.remove(message.Data.ID);
-				break;
-			default:
-				console.log("[Portals]: Got an update message of a CMS crawler", message);
-				break;
-		}
-		if (message.Type.Event === "Create" || message.Type.Event === "Update" || message.Type.Event === "Delete") {
-			AppEvents.broadcast(this.name, { Object: "CMS.Crawler", Type: `${message.Type.Event}d`, ID: message.Data.ID, SystemID: message.Data.SystemID });
-		}
-	}
-
 	async getObjectAsync(id: string, name: string, force: boolean = false) {
 		const account = this.configSvc.getAccount();
 		let gotRights = this.authSvc.isSystemAdministrator(account);
@@ -2222,16 +2088,6 @@ export class PortalsCmsService extends BaseService {
 				}
 				object = object || new Form(this.portalsCoreSvc.activeOrganization.ID);
 				gotRights = gotRights || this.portalsCoreSvc.canModerateOrganization((object as Form).organization, account) || this.authSvc.isEditor(this.portalsCoreSvc.name, "Form", ((object as Form).contentType || new ContentType(this.portalsCoreSvc.activeOrganization.ID)).Privileges);
-				break;
-			case "Crawler":
-			case "Cms.Crawler":
-			case "CMS.Crawler":
-				object = Crawler.get(id);
-				if (object === undefined && force) {
-					await this.getCrawlerAsync(id, () => object = Crawler.get(id), undefined, true);
-				}
-				object = object || new Crawler(this.portalsCoreSvc.activeOrganization.ID);
-				gotRights = gotRights || this.portalsCoreSvc.canModerateOrganization((object as Crawler).organization, account) || this.authSvc.isEditor(this.portalsCoreSvc.name, "Crawler", ((object as Crawler).contentType || new ContentType(this.portalsCoreSvc.activeOrganization.ID)).Privileges);
 				break;
 		}
 		return { object: object, gotRights: gotRights };

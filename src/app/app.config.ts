@@ -106,7 +106,7 @@ export class AppConfig {
 		registration: {
 			required: [],
 			hidden: ["Gender", "BirthDay", "Address", "Addresses", "Mobile"],
-			excluded: [/*"Language",*/ "DarkTheme"]
+			excluded: ["DarkTheme"]
 		},
 		sendInvitationRole: "Authenticated",
 		setServicePrivilegs: false,
@@ -120,7 +120,7 @@ export class AppConfig {
 		all: [
 			{
 				name: "Portals",
-				objects: ["Organization", "Module", "ContentType", "Expression", "Role", "Site", "Desktop", "Portlet", "SchedulingTask", "Category", "Content", "Item", "Link", "Form", "Crawler"],
+				objects: ["Organization", "Module", "ContentType", "Expression", "Role", "Site", "Desktop", "Portlet", "SchedulingTask", "Category", "Content", "Item", "Link", "Form"],
 				specials: [],
 				sidebar: "cms",
 				unavailableHosts: ["books.vieapps.net"]

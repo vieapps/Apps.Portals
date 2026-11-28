@@ -915,7 +915,6 @@ export class ConfigurationService extends BaseService {
 		return this.fetchAsync(`statics/instructions/${service.toLowerCase()}/${language || AppConfig.language}.json`, onSuccess, onError);
 	}
 
-	/** Gets service logs */
 	getServiceLogsAsync(request: any, onSuccess?: (data?: any) => void, onError?: (error?: any) => void, useXHR: boolean = true) {
 		return this.searchAsync(this.getSearchingPath("service", undefined, "logs"), request, onSuccess, onError, true, undefined, useXHR);
 	}

@@ -214,12 +214,12 @@ export class AppUtility {
 
 		let pos = uri.indexOf("://");
 		if (pos > -1 ) {
-			scheme = uri.substr(0, pos);
+			scheme = uri.substring(0, pos);
 			pos += 3;
 			const end = uri.indexOf("/", pos);
-			relativeURI = uri.substr(end);
+			relativeURI = uri.substring(end < 0 ? uri.length - 1 : end);
 			if (scheme !== "file") {
-				host = uri.substr(pos, end - pos);
+				host = end < 0 ? "" : uri.substring(pos, end);
 			}
 		}
 		else {
@@ -229,15 +229,15 @@ export class AppUtility {
 		let port = "";
 		pos = host.indexOf(":");
 		if (pos > 0) {
-			port = host.substr(pos + 1);
-			host = host.substr(0, pos);
+			port = host.substring(pos + 1);
+			host = host.substring(0, pos);
 		}
 
 		let path = "", query = "", hash = "";
 		pos = relativeURI.indexOf("?");
 		if (pos > 0) {
-			path = relativeURI.substr(0, pos);
-			query = relativeURI.substr(pos + 1);
+			path = relativeURI.substring(0, pos);
+			query = relativeURI.substring(pos + 1);
 			let end = relativeURI.indexOf("#");
 			if (end > 0 && end < pos) {
 				hash = query;
@@ -245,8 +245,8 @@ export class AppUtility {
 			}
 			else if (end > 0 && end > pos) {
 				end = query.indexOf("#");
-				hash = query.substr(end + 1);
-				query = query.substr(0, end);
+				hash = query.substring(end + 1);
+				query = query.substring(0, end);
 			}
 		}
 		else {
@@ -254,12 +254,12 @@ export class AppUtility {
 		}
 
 		while (path.endsWith("?") || path.endsWith("&") || path.endsWith("#")) {
-			path = path.substr(0, path.length - 1);
+			path = path.substring(0, path.length - 1);
 		}
 
 		const queryParams = {} as { [key: string]: string };
 		while (query.startsWith("?") || query.startsWith("&")) {
-			query = query.substr(1);
+			query = query.substring(1);
 		}
 		if (query !== "") {
 			query.split("&").forEach(param => {
@@ -270,7 +270,7 @@ export class AppUtility {
 
 		const hashParams = {} as { [key: string]: string };
 		while (hash.startsWith("?") || hash.startsWith("&") || hash.startsWith("#")) {
-			hash = hash.substr(1);
+			hash = hash.substring(1);
 		}
 		if (hash !== "") {
 			hash.split("&").forEach(param => {

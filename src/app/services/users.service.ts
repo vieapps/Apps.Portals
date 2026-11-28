@@ -73,7 +73,7 @@ export class UsersService extends BaseService {
 
 	deinitialize() {}
 	initializeAsync(onNext?: () => void) {
-		return AppUtility.promise;
+		return AppUtility.invoke(onNext);
 	}
 
 	searchProfiles(request: AppDataRequest, onSuccess?: (data?: any) => void, onError?: (error?: any) => void) {

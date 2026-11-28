@@ -30,12 +30,6 @@ ion-app > ion-split-pane > ion-router-outlet ion-content {
 	user-select: auto !important;
 }
 
-/* avoid white-padding that not matched with theme color */
-ion-list {
-	padding-top: 0 !important;
-	padding-bottom: 0 !important;
-}
-
 /* side menu */
 @media (min-width: 1024px) {
 	.split-pane-md.split-pane-visible > .split-pane-side,

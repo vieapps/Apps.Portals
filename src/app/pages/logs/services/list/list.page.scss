@@ -1,3 +1,6 @@
+ion-header.Browser > ion-toolbar > ion-buttons.ion-padding-end {
+	padding-inline-end: calc(var(--ion-padding, 16px) / 3) !important;
+}
 ion-footer > ion-toolbar > div > span,
 ion-footer > ion-toolbar > div > span > ion-icon,
 ion-footer > ion-toolbar > div > span > span {
