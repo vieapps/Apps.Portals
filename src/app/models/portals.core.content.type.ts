@@ -28,6 +28,7 @@ export class ContentType extends CoreBaseModel {
 	AllowComments = false;
 	UseSocialNetworkComments = false;
 	DefaultCommentStatus = "Pending";
+	ObjectAlias = undefined as string;
 	Notifications = undefined as NotificationSettings;
 	Trackings = undefined as {
 		[key: string]: string

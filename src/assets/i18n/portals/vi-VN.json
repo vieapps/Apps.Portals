@@ -1397,6 +1397,11 @@
 					"placeholder": "",
 					"description": "Chú ý: nếu trạng thái mặc định là 'Xuất bản', các bình luận mới tự động hiển thị ngay tức thì sau khi người dùng gửi bình luận mà không qua kiểm soát"
 				},
+				"ObjectAlias": {
+					"label": "Biệt danh đối tượng",
+					"placeholder": "cms-article",
+					"description": "Biệt danh của đối tượng cho kiểu dữ liệu nghiệp vụ này để sử dụng trong URI định danh đối tượng - phải là duy nhất, ví dụ: portals://cms-article/1234, nếu không nhập thì hệ thống sẽ sử dụng mã định danh của kiểu dữ liệu nghiệp vụ"
+				},
 				"Trackings": {
 					"label": "Các hệ thống đếm/theo dõi",
 					"GoogleAnalytics": {

@@ -293,6 +293,11 @@ export class PortalsContentTypesUpdatePage implements OnInit, OnDestroy {
 			}
 		};
 
+		if (this.contentType.contentTypeDefinition !== undefined && !this.contentType.contentTypeDefinition.MultipleIntances) {
+			control = formConfig.find(ctrl => ctrl.Name === "ObjectAlias");
+			control.Hidden = true;
+		}
+
 		["CreateNewVersionWhenUpdated", "AllowComments", "UseSocialNetworkComments"].forEach(name => formConfig.find(ctrl => AppUtility.isEquals(ctrl.Name, name)).Options.Type = "toggle");
 
 		control = formConfig.find(ctrl => ctrl.Name === "DefaultCommentStatus");

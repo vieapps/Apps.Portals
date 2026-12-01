@@ -1397,6 +1397,11 @@
 					"placeholder": "",
 					"description": "Note: If the default status is 'Published', new comments appear immediately after users submit them, without moderation"
 				},
+				"ObjectAlias": {
+					"label": "Object alias",
+					"placeholder": "cms-article",
+					"description": "The alias of the object for this business data type to use in the object identifier URI - must be unique, for example: portals://cms-article/1234, if not entered the system will use the ID of the business data type"
+				},
 				"Trackings": {
 					"label": "Counting/tracking systems",
 					"GoogleAnalytics": {
